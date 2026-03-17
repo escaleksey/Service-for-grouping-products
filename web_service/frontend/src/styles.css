@@ -1,15 +1,18 @@
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap");
+
 :root {
-  --bg: #f5efe4;
-  --bg-accent: #efe5d1;
-  --panel: rgba(255, 252, 246, 0.92);
-  --panel-strong: #fffaf0;
-  --border: rgba(102, 76, 36, 0.18);
-  --text: #2f2417;
-  --muted: #74644d;
-  --accent: #b35c2e;
-  --accent-dark: #7b3816;
-  --error: #a33122;
-  --shadow: 0 20px 60px rgba(76, 49, 18, 0.12);
+  --bg: #182628;
+  --bg-accent: #22393c;
+  --panel: rgba(24, 38, 40, 0.88);
+  --panel-strong: #223436;
+  --border: rgba(101, 204, 184, 0.22);
+  --text: #f2f2f2;
+  --muted: rgba(242, 242, 242, 0.72);
+  --accent: #57ba98;
+  --accent-dark: #65ccb8;
+  --highlight: #f76c6c;
+  --error: #f76c6c;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
   --radius: 24px;
 }
 
@@ -20,10 +23,11 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Lato", "Segoe UI", sans-serif;
   color: var(--text);
   background:
-    radial-gradient(circle at top left, rgba(255, 255, 255, 0.9), transparent 30%),
+    radial-gradient(circle at top left, rgba(101, 204, 184, 0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(247, 108, 108, 0.16), transparent 24%),
     linear-gradient(135deg, var(--bg) 0%, var(--bg-accent) 100%);
 }
 
@@ -175,10 +179,10 @@ select,
 textarea {
   width: 100%;
   border: 1px solid var(--border);
-  background: white;
+  background: rgba(242, 242, 242, 0.98);
   padding: 12px 14px;
   border-radius: 14px;
-  color: var(--text);
+  color: #182628;
 }
 
 textarea {
@@ -206,13 +210,13 @@ button:disabled {
 }
 
 .ghost-button {
-  background: rgba(179, 92, 46, 0.08);
+  background: rgba(101, 204, 184, 0.12);
   color: var(--accent-dark);
 }
 
 button:not(.ghost-button) {
-  background: var(--accent);
-  color: white;
+  background: var(--highlight);
+  color: #f2f2f2;
 }
 
 .product-card {
@@ -220,8 +224,8 @@ button:not(.ghost-button) {
 }
 
 .product-card.active {
-  border-color: rgba(179, 92, 46, 0.7);
-  box-shadow: 0 0 0 3px rgba(179, 92, 46, 0.08);
+  border-color: var(--highlight);
+  box-shadow: 0 0 0 3px rgba(247, 108, 108, 0.16);
 }
 
 .product-meta {
@@ -238,9 +242,9 @@ button:not(.ghost-button) {
   justify-content: center;
   padding: 8px 12px;
   border-radius: 999px;
-  background: rgba(179, 92, 46, 0.08);
+  background: rgba(101, 204, 184, 0.12);
   color: var(--accent-dark);
-  border: 1px solid rgba(179, 92, 46, 0.16);
+  border: 1px solid rgba(101, 204, 184, 0.22);
 }
 
 .error-text {
@@ -257,13 +261,13 @@ button:not(.ghost-button) {
 }
 
 .status-badge.success {
-  background: rgba(43, 125, 72, 0.12);
-  color: #245b38;
+  background: rgba(87, 186, 152, 0.18);
+  color: #9cf1dd;
 }
 
 .status-badge.warning {
-  background: rgba(179, 92, 46, 0.12);
-  color: var(--accent-dark);
+  background: rgba(247, 108, 108, 0.16);
+  color: #ffd3d3;
 }
 
 .matched-product {
