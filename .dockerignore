@@ -1,0 +1,15 @@
+.git
+.idea
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+web_service/frontend/node_modules
+web_service/frontend/dist
+
+parsers/pw_profile
+parsers/amazon-meta.txt
