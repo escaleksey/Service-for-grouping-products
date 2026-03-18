@@ -24,6 +24,29 @@ export async function apiJsonRequest(path, payload) {
   return response.json();
 }
 
+export async function apiDownloadJson(path, payload) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+
+  const blob = await response.blob();
+  const contentDisposition = response.headers.get("Content-Disposition") || "";
+  const match = contentDisposition.match(/filename="?([^"]+)"?/i);
+
+  return {
+    blob,
+    filename: match?.[1] || "recommendations.json",
+  };
+}
+
 export function buildProductsQuery({ limit, offset, query, category }) {
   const params = new URLSearchParams({
     limit: String(limit),
