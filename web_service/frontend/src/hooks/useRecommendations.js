@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { apiJsonRequest } from "../api";
+import { apiDownloadJson, apiJsonRequest } from "../api";
 
 const SAMPLE_USER_PRODUCTS = JSON.stringify(
   {
@@ -29,6 +29,8 @@ export function useRecommendations() {
     useState(SAMPLE_USER_PRODUCTS);
   const [recommendationResults, setRecommendationResults] = useState([]);
   const [recommendationsLoading, setRecommendationsLoading] = useState(false);
+  const [recommendationsExportLoading, setRecommendationsExportLoading] =
+    useState(false);
   const [recommendationError, setRecommendationError] = useState("");
   const [recommendationMeta, setRecommendationMeta] = useState({
     linked_pairs: 0,
@@ -66,14 +68,47 @@ export function useRecommendations() {
     setRecommendationInput(SAMPLE_USER_PRODUCTS);
   }
 
+  async function exportRecommendations() {
+    setRecommendationsExportLoading(true);
+    setRecommendationError("");
+
+    try {
+      const payload = JSON.parse(recommendationInput);
+      const { blob, filename } = await apiDownloadJson(
+        "/api/recommendations/export",
+        payload,
+      );
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(downloadUrl);
+    } catch (requestError) {
+      const message =
+        requestError instanceof SyntaxError
+          ? `Ошибка JSON: ${requestError.message}`
+          : `Не удалось экспортировать JSON: ${requestError.message}`;
+
+      setRecommendationError(message);
+    } finally {
+      setRecommendationsExportLoading(false);
+    }
+  }
+
   return {
     recommendationInput,
     recommendationResults,
     recommendationMeta,
     recommendationsLoading,
+    recommendationsExportLoading,
     recommendationError,
     setRecommendationInput,
     restoreSampleInput,
+    exportRecommendations,
     submitRecommendations,
   };
 }

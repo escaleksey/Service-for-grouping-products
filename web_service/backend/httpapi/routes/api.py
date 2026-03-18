@@ -1,4 +1,6 @@
-from fastapi import APIRouter, HTTPException, Query
+import json
+
+from fastapi import APIRouter, HTTPException, Query, Response
 
 from ...dto.schemas import (
     ApiInfo,
@@ -15,6 +17,13 @@ from ...service.exceptions import ProductNotFoundError
 router = APIRouter()
 
 
+def _build_recommendation_payload(payload: RecommendationRequest) -> dict:
+    return recommendation_service.generate_user_recommendations(
+        [item.model_dump() for item in payload.items],
+        payload.limit_per_product,
+    )
+
+
 @router.get("/api", response_model=ApiInfo)
 def api_info():
     return {
@@ -28,6 +37,7 @@ def api_info():
             "related_products": "/api/products/{product_id}/related",
             "categories": "/api/categories",
             "recommendations": "/api/recommendations",
+            "recommendations_export": "/api/recommendations/export",
         },
     }
 
@@ -86,7 +96,17 @@ def product_related(
 
 @router.post("/api/recommendations", response_model=RecommendationResponse)
 def recommendations(payload: RecommendationRequest):
-    return recommendation_service.generate_user_recommendations(
-        [item.model_dump() for item in payload.items],
-        payload.limit_per_product,
+    return _build_recommendation_payload(payload)
+
+
+@router.post("/api/recommendations/export")
+def export_recommendations(payload: RecommendationRequest):
+    content = json.dumps(
+        _build_recommendation_payload(payload),
+        ensure_ascii=False,
+        indent=2,
     )
+    headers = {
+        "Content-Disposition": 'attachment; filename="recommendations.json"',
+    }
+    return Response(content=content, media_type="application/json", headers=headers)

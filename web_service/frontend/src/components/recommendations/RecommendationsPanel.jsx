@@ -5,9 +5,11 @@ export default function RecommendationsPanel({
   recommendationResults,
   recommendationMeta,
   recommendationsLoading,
+  recommendationsExportLoading,
   recommendationError,
   setRecommendationInput,
   restoreSampleInput,
+  exportRecommendations,
   submitRecommendations,
 }) {
   return (
@@ -24,6 +26,13 @@ export default function RecommendationsPanel({
         <div className="action-row">
           <button className="ghost-button" onClick={restoreSampleInput}>
             Подставить пример
+          </button>
+          <button
+            className="ghost-button"
+            onClick={exportRecommendations}
+            disabled={recommendationsExportLoading}
+          >
+            {recommendationsExportLoading ? "Экспорт..." : "Экспорт JSON"}
           </button>
           <button onClick={submitRecommendations}>
             {recommendationsLoading ? "Анализ..." : "Построить связи"}
