@@ -17,7 +17,7 @@ def detect_category_relation(
     if left_normalized == right_normalized:
         return (
             "category_exact",
-            [f"Both items belong to category {left_category}"],
+            [f"Оба товара относятся к категории {left_category}"],
             3,
         )
 
@@ -32,13 +32,13 @@ def detect_category_relation(
             if left_index < right_index:
                 return (
                     "category_hierarchy",
-                    [f"Category {right_category} is a subcategory of {left_category}"],
+                    [f"Категория {right_category} является подкатегорией {left_category}"],
                     2,
                 )
 
             return (
                 "category_hierarchy",
-                [f"Category {left_category} is a subcategory of {right_category}"],
+                [f"Категория {left_category} является подкатегорией {right_category}"],
                 2,
             )
 
@@ -108,21 +108,21 @@ def generate_user_recommendations(items: list[dict], limit_per_product: int) -> 
 
             if left_to_right:
                 evidence.append(
-                    f"{left_item['requested_title']} is linked with {right_item['requested_title']} in Amazon co-purchase"
+                    f"{left_item['requested_title']} связан с {right_item['requested_title']} по данным совместных покупок Amazon"
                 )
                 resolved_relation_kind = "direct"
                 strength += 2
 
             if right_to_left:
                 evidence.append(
-                    f"{right_item['requested_title']} is linked with {left_item['requested_title']} in Amazon co-purchase"
+                    f"{right_item['requested_title']} связан с {left_item['requested_title']} по данным совместных покупок Amazon"
                 )
                 resolved_relation_kind = "direct"
                 strength += 2
 
             if shared_related:
                 evidence.append(
-                    f"Shared Amazon companion items: {min(len(shared_related), limit_per_product)}"
+                    f"Общие сопутствующие товары Amazon: {min(len(shared_related), limit_per_product)}"
                 )
 
             link_to_right = {

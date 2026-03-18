@@ -44,7 +44,7 @@ def test_detect_category_relation_hierarchy(monkeypatch):
 
     assert relation_kind == "category_hierarchy"
     assert strength == 2
-    assert "subcategory" in evidence[0]
+    assert "подкатегор" in evidence[0]
 
 
 def test_fetch_product_match_short_title_skips_partial_lookup(monkeypatch):
