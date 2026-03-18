@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 
 from web_service.backend import app as app_module
+from web_service.backend.httpapi.routes import api as api_routes
+from web_service.backend.service.exceptions import ProductNotFoundError
 
 
 client = TestClient(app_module.app)
@@ -17,15 +19,15 @@ def test_api_info_exposes_recommendations_endpoint():
 def test_products_endpoint_returns_repository_payload(monkeypatch):
     captured = {}
 
-    def fake_fetch_products(limit, offset, query, category):
+    def fake_get_product_list(limit, offset, query, category):
         captured["args"] = {
             "limit": limit,
             "offset": offset,
             "query": query,
             "category": category,
         }
-        return (
-            [
+        return {
+            "items": [
                 {
                     "id": 1,
                     "asin": "ASIN-1",
@@ -36,10 +38,12 @@ def test_products_endpoint_returns_repository_payload(monkeypatch):
                     "related_count": 2,
                 }
             ],
-            1,
-        )
+            "total": 1,
+            "limit": limit,
+            "offset": offset,
+        }
 
-    monkeypatch.setattr(app_module, "fetch_products", fake_fetch_products)
+    monkeypatch.setattr(api_routes.catalog_service, "get_product_list", fake_get_product_list)
 
     response = client.get("/api/products?q=demo&category=Books&limit=5&offset=10")
 
@@ -69,7 +73,10 @@ def test_products_endpoint_returns_repository_payload(monkeypatch):
 
 
 def test_product_details_returns_404_when_product_missing(monkeypatch):
-    monkeypatch.setattr(app_module, "fetch_product", lambda product_id: None)
+    def fake_get_product_details(product_id):
+        raise ProductNotFoundError("Product not found")
+
+    monkeypatch.setattr(api_routes.catalog_service, "get_product_details", fake_get_product_details)
 
     response = client.get("/api/products/999")
 
@@ -78,8 +85,8 @@ def test_product_details_returns_404_when_product_missing(monkeypatch):
 
 def test_product_details_returns_related_products(monkeypatch):
     monkeypatch.setattr(
-        app_module,
-        "fetch_product",
+        api_routes.catalog_service,
+        "get_product_details",
         lambda product_id: {
             "id": product_id,
             "asin": "ASIN-1",
@@ -88,22 +95,18 @@ def test_product_details_returns_related_products(monkeypatch):
             "salesrank": 10,
             "categories": [],
             "related_count": 1,
+            "related_products": [
+                {
+                    "id": 2,
+                    "asin": "ASIN-2",
+                    "title": "Related product",
+                    "product_group": "Book",
+                    "salesrank": 20,
+                    "relation_strength": 3,
+                    "shared_categories": ["Demo"],
+                }
+            ],
         },
-    )
-    monkeypatch.setattr(
-        app_module,
-        "fetch_related_products",
-        lambda product_id, limit=12: [
-            {
-                "id": 2,
-                "asin": "ASIN-2",
-                "title": "Related product",
-                "product_group": "Book",
-                "salesrank": 20,
-                "relation_strength": 3,
-                "shared_categories": ["Demo"],
-            }
-        ],
     )
 
     response = client.get("/api/products/1")
@@ -116,7 +119,7 @@ def test_product_details_returns_related_products(monkeypatch):
 
 def test_recommendations_endpoint_returns_service_response(monkeypatch):
     monkeypatch.setattr(
-        app_module,
+        api_routes.recommendation_service,
         "generate_user_recommendations",
         lambda items, limit_per_product: {
             "items": [

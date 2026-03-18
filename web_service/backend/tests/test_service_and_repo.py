@@ -1,11 +1,12 @@
 from contextlib import contextmanager
 
-from web_service.backend import repository
+from web_service.backend.repo import catalog_repo
+from web_service.backend.service import recommendation_service
 
 
 def test_detect_category_relation_exact(monkeypatch):
     monkeypatch.setattr(
-        repository,
+        catalog_repo,
         "fetch_category_context",
         lambda category: {
             "normalized": category.lower(),
@@ -13,7 +14,7 @@ def test_detect_category_relation_exact(monkeypatch):
         },
     )
 
-    relation_kind, evidence, strength = repository.detect_category_relation(
+    relation_kind, evidence, strength = recommendation_service.detect_category_relation(
         "Prayerbooks",
         "Prayerbooks",
     )
@@ -34,9 +35,9 @@ def test_detect_category_relation_hierarchy(monkeypatch):
             "lineages": [["books", "religion & spirituality", "new testament"]],
         },
     }
-    monkeypatch.setattr(repository, "fetch_category_context", lambda category: mapping[category])
+    monkeypatch.setattr(catalog_repo, "fetch_category_context", lambda category: mapping[category])
 
-    relation_kind, evidence, strength = repository.detect_category_relation(
+    relation_kind, evidence, strength = recommendation_service.detect_category_relation(
         "Religion & Spirituality",
         "New Testament",
     )
@@ -63,9 +64,9 @@ def test_fetch_product_match_short_title_skips_partial_lookup(monkeypatch):
     def fake_get_cursor():
         yield fake_cursor
 
-    monkeypatch.setattr(repository, "get_cursor", fake_get_cursor)
+    monkeypatch.setattr(catalog_repo, "get_cursor", fake_get_cursor)
 
-    result = repository.fetch_product_match("1", "Religion & Spirituality")
+    result = catalog_repo.fetch_product_match("1", "Religion & Spirituality")
 
     assert result is None
     assert len(fake_cursor.calls) == 1
@@ -87,11 +88,11 @@ def test_generate_user_recommendations_builds_category_links(monkeypatch):
         },
     }
 
-    monkeypatch.setattr(repository, "fetch_product_match", lambda title, category=None: None)
-    monkeypatch.setattr(repository, "fetch_related_asins", lambda product_id: set())
-    monkeypatch.setattr(repository, "fetch_category_context", lambda category: category_mapping[category])
+    monkeypatch.setattr(catalog_repo, "fetch_product_match", lambda title, category=None: None)
+    monkeypatch.setattr(catalog_repo, "fetch_related_asins", lambda product_id: set())
+    monkeypatch.setattr(catalog_repo, "fetch_category_context", lambda category: category_mapping[category])
 
-    response = repository.generate_user_recommendations(
+    response = recommendation_service.generate_user_recommendations(
         [
             {"title": "1", "category": "Religion & Spirituality"},
             {"title": "2", "category": "New Testament"},
