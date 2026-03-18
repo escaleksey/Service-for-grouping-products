@@ -9,25 +9,34 @@ client = TestClient(app_module.app)
 
 
 def test_api_info_exposes_recommendations_endpoint():
+    # Тест проверяет, что базовый endpoint /api доступен
+    # и содержит информацию о доступных маршрутах
+
     response = client.get("/api")
 
     assert response.status_code == 200
     payload = response.json()
+
     assert payload["endpoints"]["recommendations"] == "/api/recommendations"
 
 
 def test_products_endpoint_returns_repository_payload(monkeypatch):
+    # Тест проверяет корректность работы endpoint /api/products
+    # и то, что он использует данные из слоя репозитория
+
     captured = {}
 
-    def fake_get_product_list(limit, offset, query, category):
+    # Подменяем функцию получения товаров,
+    # чтобы изолировать тест от реальной базы данных
+    def fake_fetch_products(limit, offset, query, category):
         captured["args"] = {
             "limit": limit,
             "offset": offset,
             "query": query,
             "category": category,
         }
-        return {
-            "items": [
+        return (
+            [
                 {
                     "id": 1,
                     "asin": "ASIN-1",
@@ -38,16 +47,15 @@ def test_products_endpoint_returns_repository_payload(monkeypatch):
                     "related_count": 2,
                 }
             ],
-            "total": 1,
-            "limit": limit,
-            "offset": offset,
-        }
+            1,
+        )
 
-    monkeypatch.setattr(api_routes.catalog_service, "get_product_list", fake_get_product_list)
+    monkeypatch.setattr(app_module, "fetch_products", fake_fetch_products)
 
     response = client.get("/api/products?q=demo&category=Books&limit=5&offset=10")
 
     assert response.status_code == 200
+
     assert response.json() == {
         "items": [
             {
@@ -64,6 +72,8 @@ def test_products_endpoint_returns_repository_payload(monkeypatch):
         "limit": 5,
         "offset": 10,
     }
+
+    # Проверяем, что параметры запроса корректно передались в репозиторий
     assert captured["args"] == {
         "limit": 5,
         "offset": 10,
@@ -73,10 +83,9 @@ def test_products_endpoint_returns_repository_payload(monkeypatch):
 
 
 def test_product_details_returns_404_when_product_missing(monkeypatch):
-    def fake_get_product_details(product_id):
-        raise ProductNotFoundError("Product not found")
-
-    monkeypatch.setattr(api_routes.catalog_service, "get_product_details", fake_get_product_details)
+    # Тест проверяет обработку ситуации,
+    # когда запрашиваемый товар не найден в базе
+    monkeypatch.setattr(app_module, "fetch_product", lambda product_id: None)
 
     response = client.get("/api/products/999")
 
@@ -84,9 +93,12 @@ def test_product_details_returns_404_when_product_missing(monkeypatch):
 
 
 def test_product_details_returns_related_products(monkeypatch):
+    # Тест проверяет, что endpoint деталей товара
+    # возвращает информацию о связанных (сопутствующих) товарах
+
     monkeypatch.setattr(
-        api_routes.catalog_service,
-        "get_product_details",
+        app_module,
+        "fetch_product",
         lambda product_id: {
             "id": product_id,
             "asin": "ASIN-1",
@@ -95,31 +107,41 @@ def test_product_details_returns_related_products(monkeypatch):
             "salesrank": 10,
             "categories": [],
             "related_count": 1,
-            "related_products": [
-                {
-                    "id": 2,
-                    "asin": "ASIN-2",
-                    "title": "Related product",
-                    "product_group": "Book",
-                    "salesrank": 20,
-                    "relation_strength": 3,
-                    "shared_categories": ["Demo"],
-                }
-            ],
         },
+    )
+
+    monkeypatch.setattr(
+        app_module,
+        "fetch_related_products",
+        lambda product_id, limit=12: [
+            {
+                "id": 2,
+                "asin": "ASIN-2",
+                "title": "Related product",
+                "product_group": "Book",
+                "salesrank": 20,
+                "relation_strength": 3,
+                "shared_categories": ["Demo"],
+            }
+        ],
     )
 
     response = client.get("/api/products/1")
 
     assert response.status_code == 200
     payload = response.json()
+
     assert payload["id"] == 1
+
     assert payload["related_products"][0]["asin"] == "ASIN-2"
 
 
 def test_recommendations_endpoint_returns_service_response(monkeypatch):
+    # Тест проверяет работу endpoint рекомендаций /api/recommendations
+    # и корректность обработки пользовательских данных
+
     monkeypatch.setattr(
-        api_routes.recommendation_service,
+        app_module,
         "generate_user_recommendations",
         lambda items, limit_per_product: {
             "items": [
@@ -146,5 +168,7 @@ def test_recommendations_endpoint_returns_service_response(monkeypatch):
     )
 
     assert response.status_code == 200
+
     assert response.json()["unmatched_items"] == 1
+
     assert response.json()["items"][0]["requested_title"] == "Custom product"
