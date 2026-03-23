@@ -9,6 +9,7 @@ export default function RecommendationsPanel({
   recommendationError,
   setRecommendationInput,
   restoreSampleInput,
+  importRecommendationsFile,
   exportRecommendations,
   submitRecommendations,
 }) {
@@ -18,9 +19,10 @@ export default function RecommendationsPanel({
         <div>
           <h2>Связи между товарами пользователя</h2>
           <p className="hero-text compact">
-            Загрузите JSON со своими товарами и категориями. Backend сопоставит
-            их с эталонным набором Amazon и найдёт связи именно между товарами
-            из вашего списка на основе статистики совместных покупок.
+            Загрузите JSON-файл со своими товарами и категориями или
+            отредактируйте содержимое вручную. Система сопоставит их с
+            эталонным набором Amazon и найдёт связи между товарами из вашего
+            списка.
           </p>
         </div>
         <div className="action-row">
@@ -41,7 +43,22 @@ export default function RecommendationsPanel({
       </div>
 
       <label>
-        Пользовательские данные
+        Загрузить JSON-файл
+        <input
+          type="file"
+          accept=".json,application/json"
+          onChange={(event) =>
+            importRecommendationsFile(event.target.files?.[0] || null)
+          }
+        />
+        <p className="input-hint">
+          После загрузки содержимое файла появится ниже и его можно будет
+          отредактировать перед отправкой.
+        </p>
+      </label>
+
+      <label>
+        Данные запроса
         <textarea
           className="data-input"
           value={recommendationInput}
@@ -71,8 +88,8 @@ export default function RecommendationsPanel({
           ))
         ) : (
           <div className="empty-state">
-            Здесь появится список ваших товаров, дополненный выявленными
-            связями совместного размещения или продажи.
+            Здесь появится список ваших товаров, дополненный найденными
+            связями.
           </div>
         )}
       </div>

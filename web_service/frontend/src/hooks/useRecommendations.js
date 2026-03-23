@@ -68,6 +68,23 @@ export function useRecommendations() {
     setRecommendationInput(SAMPLE_USER_PRODUCTS);
   }
 
+  async function importRecommendationsFile(file) {
+    if (!file) {
+      return;
+    }
+
+    setRecommendationError("");
+
+    try {
+      const fileContent = await file.text();
+      const payload = JSON.parse(fileContent);
+
+      setRecommendationInput(JSON.stringify(payload, null, 2));
+    } catch (requestError) {
+      setRecommendationError(`Ошибка чтения JSON-файла: ${requestError.message}`);
+    }
+  }
+
   async function exportRecommendations() {
     setRecommendationsExportLoading(true);
     setRecommendationError("");
@@ -108,6 +125,7 @@ export function useRecommendations() {
     recommendationError,
     setRecommendationInput,
     restoreSampleInput,
+    importRecommendationsFile,
     exportRecommendations,
     submitRecommendations,
   };
