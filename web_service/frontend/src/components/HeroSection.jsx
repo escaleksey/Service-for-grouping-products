@@ -5,10 +5,9 @@ export default function HeroSection({ stats }) {
     <header className="hero">
       <div>
         <p className="eyebrow">Product Grouping Service</p>
-        <h1>Сервис </h1>
+        <h1>Сервис для группировки товаров</h1>
         <p className="hero-text">
-          -интерфReactейс показывает товары, категории и рекомендации
-          сопутствующих позиций на основе данных из PostgreSQL.
+          На основе вашего json формирует список товаров, которые можно предлагать вместе
         </p>
       </div>
 

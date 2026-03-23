@@ -13,7 +13,7 @@ function getMatchStatus(item) {
   if (item.related_user_products.length) {
     return {
       badgeClass: "warning",
-      badgeLabel: "Связи найдены без матча",
+      badgeLabel: "Связи найдены без связи с Amazon",
       description:
         "Точного совпадения в Amazon не найдено, но связи с другими товарами построены по категориям или общим паттернам.",
     };
