@@ -47,6 +47,18 @@
     {
       "title": "Low Carb Family Meal Planner",
       "category": "Low Carbohydrate"
+    },
+    {
+      "title": "Sunflower",
+      "category": "Plants"
+    },
+    {
+      "title": "Lily",
+      "category": "Plants"
+    },
+    {
+      "title": "Iris",
+      "category": "Plants"
     }
   ],
   "limit_per_product": 10
