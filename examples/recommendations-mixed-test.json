@@ -1,0 +1,65 @@
+{
+  "items": [
+    {
+      "title": "Patterns of Preaching: A Sermon Sampler",
+      "category": "Preaching"
+    },
+    {
+      "title": "Life Application Bible Commentary: 1 and 2 Timothy and Titus",
+      "category": "New Testament"
+    },
+    {
+      "title": "Prayers That Avail Much for Business: Executive",
+      "category": "Prayerbooks"
+    },
+    {
+      "title": "Candlemas: Feast of Flames",
+      "category": "Wicca"
+    },
+    {
+      "title": "How the Other Half Lives: Studies Among the Tenements of New York",
+      "category": "Photo Essays"
+    },
+    {
+      "title": "Making Bread: The Taste of Traditional Home-Baking",
+      "category": "Bread"
+    },
+    {
+      "title": "Digital Ministry Analytics Dashboard",
+      "category": "Religion & Spirituality"
+    },
+    {
+      "title": "Clergy Workshop Handbook",
+      "category": "Clergy"
+    },
+    {
+      "title": "AI Ergonomic Desk Assistant",
+      "category": "Smart Office Robotics"
+    },
+    {
+      "title": "Quantum Home Organizer",
+      "category": "Future Lifestyle Systems"
+    },
+    {
+      "title": "Solar Cooking for Beginners",
+      "category": "Cooking, Food & Wine"
+    },
+    {
+      "title": "Low Carb Family Meal Planner",
+      "category": "Low Carbohydrate"
+    },
+    {
+      "title": "Sunflower",
+      "category": "Plants"
+    },
+    {
+      "title": "Lily",
+      "category": "Plants"
+    },
+    {
+      "title": "Iris",
+      "category": "Plants"
+    }
+  ],
+  "limit_per_product": 10
+}

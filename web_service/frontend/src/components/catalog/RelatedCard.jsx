@@ -3,7 +3,7 @@ export default function RelatedCard({ item }) {
     <article className="related-card">
       <h3>{item.title || "Без названия"}</h3>
       <p className="muted">
-        ASIN: {item.asin} | Сила связи: {item.relation_strength}
+        ASIN: {item.asin} | 
       </p>
       <p className="muted">
         Группа: {item.product_group || "не указана"} | SalesRank:{" "}
